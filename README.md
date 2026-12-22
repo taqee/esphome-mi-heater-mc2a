@@ -23,7 +23,8 @@ A default dual-core build does not boot on it.
 
 ## Pins
 
-Read from the stock firmware (version built May 2022):
+Read from the stock firmware built in May 2022. The December 2026 build uses the same pins, except
+that it no longer reads GPIO15:
 
 | GPIO | Function |
 |---|---|
@@ -46,8 +47,9 @@ Heating stops when:
 - the temperature sensor is open, shorted, out of range, or silent for 30 s
 - the room reaches 40 °C
 - the power board's feedback signal stops changing for 30 s while the heater is on. This locks
-  heating out until **Reset fault** is pressed or the board reboots. The stock firmware does the
-  same after 180 s; set `feedback_timeout` (10 to 180 s) to change it
+  heating out until **Reset fault** is pressed or the board reboots. The stock firmware did the
+  same after 180 s up to its July 2025 build, but dropped the check in December 2026, for a reason we
+  do not know. This component keeps it. Set `feedback_timeout` (10 to 180 s) to change the delay
 - an update over Wi-Fi starts
 
 The heater always boots switched off. On a 12 V bench supply there may be no feedback signal, so a

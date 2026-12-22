@@ -11,7 +11,7 @@ esp32:
 climate:
   - platform: mi_heater_mc2a
     id: mi_heater
-    name: Heater
+    name: None # takes the device name
     temperature_sensor: room_temperature
     feedback_sensor: power_board_feedback
     buzzer: buzzer_output
