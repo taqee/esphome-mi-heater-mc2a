@@ -12,8 +12,14 @@ struct LogicInput {
   float target;            // C
   float temperature;       // C, NAN when the sensor is open, shorted or out of range
   uint32_t temperature_ms; // time of the last sensor update
-  uint32_t feedback_ms;    // time of the last pulse from the power board
+  uint32_t feedback_ms;    // time of the last valid power board feedback, 0 = none yet
 };
+
+// The power board feeds back the mains frequency: 6000 edges a minute at 50 Hz, 7200 at 60 Hz.
+// Noise on a loose wire was measured at over 100000, so only this range counts.
+inline bool feedback_valid(float edges_per_minute) {
+  return edges_per_minute >= 5000.0f && edges_per_minute <= 8200.0f;
+}
 
 class HeaterLogic {
  public:
@@ -22,6 +28,7 @@ class HeaterLogic {
   static constexpr uint32_t STAGE_HOLD_MS = 30000;    // relay wear: keep a power stage this long
   static constexpr uint32_t MIN_OFF_MS = 30000;       // relay wear: pause between heating cycles
   static constexpr uint32_t SENSOR_STALE_MS = 30000;
+  static constexpr uint32_t FEEDBACK_FRESH_MS = 5000;  // needed before a heating cycle starts
 
   void set_feedback_timeout(uint32_t ms) { this->feedback_timeout_ = ms; }
   bool fault() const { return this->fault_; }
@@ -55,6 +62,9 @@ class HeaterLogic {
     if (!this->demand_)
       return this->apply_(0, in.now);
 
+    const bool feedback_fresh = in.feedback_ms != 0 && in.now - in.feedback_ms <= FEEDBACK_FRESH_MS;
+    if (this->watts_ == 0 && !feedback_fresh)
+      return 0;
     if (this->watts_ == 0 && this->has_heated_ && in.now - this->last_change_ < MIN_OFF_MS)
       return 0;
     const int want = error >= 2.0f ? 2200 : error >= 1.0f ? 1300 : 900;

@@ -44,7 +44,7 @@ void MiHeater::setup() {
     this->publish_climate_();
   });
   this->feedback_->add_on_state_callback([this](float state) {
-    if (state > 0.0f)
+    if (feedback_valid(state))
       this->feedback_ms_ = millis();
   });
 

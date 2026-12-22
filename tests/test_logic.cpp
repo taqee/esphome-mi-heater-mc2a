@@ -39,6 +39,17 @@ int main() {
   { Sim s(15); s.step(); s.sensor = false; CHECK(s.step(30) == 2200); CHECK(s.step(2) == 0); }  // stuck sensor
   { Sim s(15); s.step(); s.target = NAN; CHECK(s.step() == 0); }
   { Sim s(41, 60); CHECK(s.step(5) == 0); }                                          // room limit beats target
+  {                                                                                  // no heating without feedback
+    Sim s(15); s.feedback = false; s.fb_ms = 0;
+    CHECK(s.step(30) == 0); CHECK(!s.logic.fault());
+    CHECK(s.step(2) == 0); CHECK(s.logic.fault());
+  }
+  { Sim s(15); s.fb_ms = s.now - 10000; s.feedback = false; CHECK(s.step() == 0); s.feedback = true; CHECK(s.step() == 2200); }
+  {                                                                                  // only the mains frequency counts
+    using esphome::mi_heater_mc2a::feedback_valid;
+    CHECK(feedback_valid(6000)); CHECK(feedback_valid(7200));
+    CHECK(!feedback_valid(0)); CHECK(!feedback_valid(30)); CHECK(!feedback_valid(155880)); CHECK(!feedback_valid(NAN));
+  }
   {                                                                                  // feedback lost
     Sim s(15); s.step(); s.feedback = false;
     CHECK(s.step(30) == 2200); CHECK(!s.logic.fault());

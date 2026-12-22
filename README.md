@@ -41,7 +41,8 @@ that it no longer reads GPIO15:
 | 27 / 13 | CSK05T reset / interrupt (interrupt unused here) |
 | 22 / 23 | EEPROM SDA / SCL (unused here) |
 
-Still an assumption: that the connector's `T` wire is GPIO15, and what makes that signal change.
+The connector's `T` wire drives GPIO15 through an inverting stage (checked on the bench). Not yet checked:
+what the signal does while the heater is heating.
 
 ## Protection
 
@@ -49,14 +50,16 @@ Heating stops when:
 
 - the temperature sensor is open, shorted, out of range, or silent for 30 s
 - the room reaches 40 °C
-- the power board's feedback signal stops changing for 30 s while the heater is on. This locks
-  heating out until **Reset fault** is pressed or the board reboots. The stock firmware did the
-  same after 180 s up to its July 2025 build, but dropped the check in December 2026, for a reason we
-  do not know. This component keeps it. Set `feedback_timeout` (10 to 180 s) to change the delay
+- the power board's feedback signal is missing for 30 s while the heater is on. This locks heating out
+  until **Reset fault** is pressed or the board reboots. The signal is the mains frequency (6000 edges
+  a minute at 50 Hz, measured with heating off); anything outside 5000 to 8200 is treated as noise. The
+  stock firmware had a similar check up to its July 2025 build, but dropped it in December 2026, for a
+  reason we do not know. Set `feedback_timeout` (10 to 180 s) to change the delay
 - an update over Wi-Fi starts
 
-The heater always boots switched off. On a 12 V bench supply there may be no feedback signal, so a
-fault about 30 s after switching on is expected there.
+The heater always boots switched off, and no relay closes until the feedback signal is seen. On a 12 V
+bench supply there is no such signal, so no relay output turns on and a fault about 30 s after switching on
+is expected. The check cannot tell the real signal from 50/60 Hz hum picked up by a loose wire.
 
 The rules are in [heater_logic.h](components/mi_heater_mc2a/heater_logic.h), with tests in
 [tests/test_logic.cpp](tests/test_logic.cpp).
