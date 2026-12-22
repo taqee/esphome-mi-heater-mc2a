@@ -210,12 +210,15 @@ void MiHeater::init_touch_() {
   this->touch_ready_ = false;
   this->touch_errors_ = 0;
   this->touch_reset_->digital_write(false);
-  this->set_timeout("touch_reset", 20, [this]() { this->touch_reset_->digital_write(true); });
-  this->set_timeout("touch_wake", 140, [this]() {
-    const uint8_t disable[] = {TOUCH_REG_ENABLE, 0x00};
-    this->touch_bus_.write(TOUCH_ADDRESS, disable, sizeof(disable));
+  // Each step schedules the next, so a slow boot cannot run them back to back
+  this->set_timeout("touch_init", 20, [this]() {
+    this->touch_reset_->digital_write(true);
+    this->set_timeout("touch_init", 120, [this]() {
+      const uint8_t disable[] = {TOUCH_REG_ENABLE, 0x00};
+      this->touch_bus_.write(TOUCH_ADDRESS, disable, sizeof(disable));
+      this->set_timeout("touch_init", 30, [this]() { this->configure_touch_(); });
+    });
   });
-  this->set_timeout("touch_config", 170, [this]() { this->configure_touch_(); });
 }
 
 void MiHeater::configure_touch_() {

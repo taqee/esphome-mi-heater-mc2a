@@ -4,6 +4,7 @@
 namespace esphome::mi_heater_mc2a {
 
 static constexpr uint32_t HALF_BIT_US = 8;
+static constexpr uint32_t ACK_TIMEOUT_US = 200;
 
 void SoftBus::setup() {
   this->data_->setup();
@@ -45,7 +46,12 @@ bool SoftBus::write_byte_(uint8_t value) {
   }
   this->data_->digital_write(true);
   this->clock_level_(true);
-  const bool ack = !this->data_->digital_read();
+  // The stock firmware also waits here: the touch chip may acknowledge late
+  bool ack = !this->data_->digital_read();
+  for (uint32_t waited = 0; !ack && waited < ACK_TIMEOUT_US; waited += 5) {
+    delayMicroseconds(5);
+    ack = !this->data_->digital_read();
+  }
   this->clock_level_(false);
   return ack;
 }
