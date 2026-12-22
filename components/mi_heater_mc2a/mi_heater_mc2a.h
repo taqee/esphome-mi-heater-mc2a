@@ -51,6 +51,7 @@ class MiHeater final : public climate::Climate,
 
   void set_off_timer(uint8_t hours);
   void reset_fault();
+  void beep();
 
  protected:
   climate::ClimateTraits traits() override;
@@ -68,7 +69,6 @@ class MiHeater final : public climate::Climate,
   void poll_touch_();
   void handle_key_(uint8_t key);
   void update_leds_();
-  void beep_();
 
   HeaterLogic logic_;
   SoftBus touch_bus_;
@@ -110,7 +110,10 @@ class MiHeaterSwitch final : public switch_::Switch, public Component {
 
 class MiHeaterTimer final : public number::Number, public Parented<MiHeater> {
  protected:
-  void control(float value) override { this->parent_->set_off_timer(static_cast<uint8_t>(value)); }
+  void control(float value) override {
+    this->parent_->set_off_timer(static_cast<uint8_t>(value));
+    this->parent_->beep();
+  }
 };
 
 class MiHeaterResetButton final : public button::Button, public Parented<MiHeater> {

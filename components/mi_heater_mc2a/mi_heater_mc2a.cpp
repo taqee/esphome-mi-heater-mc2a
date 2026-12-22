@@ -118,6 +118,7 @@ void MiHeater::control(const climate::ClimateCall &call) {
   }
   this->update_heating_();
   this->publish_climate_();
+  this->beep();  // also confirms commands from Home Assistant
 }
 
 void MiHeater::set_power_(bool on) {
@@ -291,7 +292,7 @@ void MiHeater::handle_key_(uint8_t key) {
   } else {
     return;  // two keys at once, or a key that does nothing now
   }
-  this->beep_();
+  this->beep();
   this->update_leds_();
 }
 
@@ -344,7 +345,7 @@ void MiHeater::update_leds_() {
     this->led_bus_.write(LED_DATA_ADDRESS + i, &led[i], 1);
 }
 
-void MiHeater::beep_() {
+void MiHeater::beep() {
   if (this->buzzer_ == nullptr || (this->buzzer_switch_ != nullptr && !this->buzzer_switch_->state))
     return;
   this->buzzer_->set_level(0.2f);
