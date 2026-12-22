@@ -241,7 +241,8 @@ void MiHeater::configure_touch_() {
     ESP_LOGI(TAG, "Touch controller ready");
     this->touch_ready_ = true;
   } else {
-    ESP_LOGW(TAG, "Touch controller did not respond, retrying in 10 s");
+    ESP_LOGW(TAG, "Touch controller did not respond (data line %s), retrying in 10 s",
+             bus.idle_high() ? "high" : "stuck low");
     this->set_timeout("touch_retry", 10000, [this]() { this->init_touch_(); });
   }
 }

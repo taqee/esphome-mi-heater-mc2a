@@ -23,28 +23,33 @@ void SoftBus::clock_level_(bool level) {
   delayMicroseconds(HALF_BIT_US);
 }
 
-void SoftBus::start_() {
-  this->data_->digital_write(true);
-  this->clock_level_(true);
-  this->data_->digital_write(false);
+// Data only has a weak pull-up, so it rises slowly. It must settle before the clock
+// goes high: an edge while the clock is high means start or stop on this bus.
+void SoftBus::data_level_(bool level) {
+  this->data_->digital_write(level);
   delayMicroseconds(HALF_BIT_US);
+}
+
+void SoftBus::start_() {
+  this->data_level_(true);
+  this->clock_level_(true);
+  this->data_level_(false);
   this->clock_level_(false);
 }
 
 void SoftBus::stop_() {
-  this->data_->digital_write(false);
+  this->data_level_(false);
   this->clock_level_(true);
-  this->data_->digital_write(true);
-  delayMicroseconds(HALF_BIT_US);
+  this->data_level_(true);
 }
 
 bool SoftBus::write_byte_(uint8_t value) {
   for (uint8_t mask = 0x80; mask != 0; mask >>= 1) {
-    this->data_->digital_write((value & mask) != 0);
+    this->data_level_((value & mask) != 0);
     this->clock_level_(true);
     this->clock_level_(false);
   }
-  this->data_->digital_write(true);
+  this->data_level_(true);
   this->clock_level_(true);
   // The stock firmware also waits here: the touch chip may acknowledge late
   bool ack = !this->data_->digital_read();
@@ -58,7 +63,7 @@ bool SoftBus::write_byte_(uint8_t value) {
 
 uint8_t SoftBus::read_byte_nack_() {
   uint8_t value = 0;
-  this->data_->digital_write(true);
+  this->data_level_(true);
   for (uint8_t i = 0; i < 8; i++) {
     this->clock_level_(true);
     value = (value << 1) | (this->data_->digital_read() ? 1 : 0);

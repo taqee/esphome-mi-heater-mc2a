@@ -15,10 +15,13 @@ class SoftBus {
   // Address is 7-bit. Both return false when the chip does not acknowledge.
   bool write(uint8_t address, const uint8_t *data, size_t len);
   bool read_register(uint8_t address, uint8_t reg, uint8_t *value);
+  // True when the released data line reads high, as it must when nothing talks
+  bool idle_high() const { return this->data_->digital_read(); }
   void dump(const char *tag, const char *name) const;
 
  protected:
   void clock_level_(bool level);
+  void data_level_(bool level);
   void start_();
   void stop_();
   bool write_byte_(uint8_t value);
