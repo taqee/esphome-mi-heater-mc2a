@@ -1,6 +1,7 @@
 # Compiles the component from this checkout
 esphome:
   name: mi-heater-test
+  friendly_name: Mi Heater Test
 external_components:
   - source: {type: local, path: ../components}
 packages:
