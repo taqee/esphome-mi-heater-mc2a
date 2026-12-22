@@ -4,6 +4,9 @@ esp32:
   flash_size: 4MB
   framework:
     type: esp-idf
+    sdkconfig_options:
+      # This module's ESP32 has one core; the default dual-core build does not boot on it
+      CONFIG_FREERTOS_UNICORE: "y"
 
 climate:
   - platform: mi_heater_mc2a

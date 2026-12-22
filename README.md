@@ -16,6 +16,11 @@ so your YAML stays short: see [example.yaml](example.yaml).
   have a USB-UART adapter and mains connected together.
 - Leave the thermal cutoffs in place. Software is not a substitute for them.
 
+## Chip
+
+The module carries a **single-core** ESP32 (revision 1.0), so the build sets `CONFIG_FREERTOS_UNICORE`.
+A default dual-core build does not boot on it.
+
 ## Pins
 
 Read from the stock firmware (version built May 2022):

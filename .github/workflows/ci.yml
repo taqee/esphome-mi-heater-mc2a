@@ -19,3 +19,5 @@ jobs:
           python-version: "3.13"
       - run: pip install esphome
       - run: esphome compile tests/build.yaml
+      - name: Check the build is single-core
+        run: grep -q "^CONFIG_FREERTOS_UNICORE=y" tests/.esphome/build/mi-heater-test/sdkconfig.mi-heater-test
