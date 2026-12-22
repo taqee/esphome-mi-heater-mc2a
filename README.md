@@ -41,8 +41,8 @@ that it no longer reads GPIO15:
 | 27 / 13 | CSK05T reset / interrupt (interrupt unused here) |
 | 22 / 23 | EEPROM SDA / SCL (unused here) |
 
-The connector's `T` wire drives GPIO15 through an inverting stage (checked on the bench). Not yet checked:
-what the signal does while the heater is heating.
+The connector's `T` wire drives GPIO15 through an inverting stage (checked on the bench). The
+signal stayed at about 5950 edges a minute during a short 1300 W run on 50 Hz mains.
 
 ## Protection
 
@@ -52,7 +52,7 @@ Heating stops when:
 - the room reaches 40 °C
 - the power board's feedback signal is missing for 30 s while the heater is on. This locks heating out
   until **Reset fault** is pressed or the board reboots. The signal is the mains frequency (6000 edges
-  a minute at 50 Hz, measured with heating off); anything outside 5000 to 8200 is treated as noise. The
+  a minute at 50 Hz, measured); anything outside 5000 to 8200 is treated as noise. The
   stock firmware had a similar check up to its July 2025 build, but dropped it in December 2026, for a
   reason we do not know. Set `feedback_timeout` (10 to 180 s) to change the delay
 - an update over Wi-Fi starts
