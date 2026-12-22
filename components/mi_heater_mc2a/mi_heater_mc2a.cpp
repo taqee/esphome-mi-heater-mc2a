@@ -308,8 +308,10 @@ void MiHeater::update_leds_() {
   if (this->logic_.fault()) {
     if (this->blink_)
       led[1] = 0x01;
-  } else if (this->is_on_() && lights) {
-    led[1] |= 0x01;  // power
+  } else if (this->is_on_()) {
+    led[1] |= 0x01;  // power: stays on without the panel lights, like the stock firmware
+  }
+  if (this->is_on_() && lights && !this->logic_.fault()) {
     const int target = static_cast<int>(this->target_temperature);
     if (target <= 18) {
       led[1] |= 0x08;
