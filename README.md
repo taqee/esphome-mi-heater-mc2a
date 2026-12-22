@@ -1,0 +1,60 @@
+# ESPHome for the Xiaomi / Mi heater `zhimi.heater.mc2a`
+
+Replaces the stock firmware on the heater's own ESP32-WROOM-32U. Touch keys, panel lights,
+buzzer, room thermostat, off timer, child lock and heating protection live in a component,
+so your YAML stays short: see [example.yaml](example.yaml).
+
+> **Status: not yet run on a heater.** The code compiles and its heating logic is tested on a
+> PC, but no pin below has been exercised by this firmware. This device switches 2200 W of mains power.
+
+## Before flashing
+
+- **Back up the full 4 MB flash first** (`esptool read_flash 0 0x400000 backup.bin`), and take a new
+  backup if the stock firmware has updated itself since your last one. It is the only way back.
+  It contains the device token and keys, so never publish it.
+- Unplug the heater from mains. Flash and test the board alone from an isolated 12 V supply. Never
+  have a USB-UART adapter and mains connected together.
+- Leave the thermal cutoffs in place. Software is not a substitute for them.
+
+## Pins
+
+Read from the stock firmware (version built May 2022):
+
+| GPIO | Function |
+|---|---|
+| 2 | Relay, 900 W |
+| 4 | Relay, 1300 W (both on = 2200 W) |
+| 15 | Feedback signal from the power board |
+| 36 | NTC, 5 kΩ at 25 °C, 5.1 kΩ to 3.3 V |
+| 5 | Buzzer, 3100 Hz |
+| 18 / 19 | TM1650 LED driver, data / clock |
+| 14 / 26 + 12 | CSK05T touch, data / clock (stock drives both clock pins, and so does this) |
+| 27 / 13 | CSK05T reset / interrupt (interrupt unused here) |
+| 22 / 23 | EEPROM SDA / SCL (unused here) |
+
+Still an assumption: that the connector's `T` wire is GPIO15, and what makes that signal change.
+
+## Protection
+
+Heating stops when:
+
+- the temperature sensor is open, shorted, out of range, or silent for 30 s
+- the room reaches 40 °C
+- the power board's feedback signal stops changing for 30 s while the heater is on. This locks
+  heating out until **Reset fault** is pressed or the board reboots. The stock firmware does the
+  same after 180 s; set `feedback_timeout` (10 to 180 s) to change it
+- an update over Wi-Fi starts
+
+The heater always boots switched off. On a 12 V bench supply there may be no feedback signal, so a
+fault about 30 s after switching on is expected there.
+
+The rules are in [heater_logic.h](components/mi_heater_mc2a/heater_logic.h), with tests in
+[tests/test_logic.cpp](tests/test_logic.cpp).
+
+## Changing a setting
+
+```yaml
+climate:
+  - id: !extend mi_heater
+    feedback_timeout: 60s
+```

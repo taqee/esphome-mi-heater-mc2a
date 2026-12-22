@@ -1,0 +1,22 @@
+esphome:
+  name: mi-heater
+  friendly_name: Mi Heater
+
+packages:
+  heater: github://taqee/esphome-mi-heater-mc2a/mi-heater-mc2a.yaml@main
+
+logger:
+
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: !secret mi_heater_api_key
+
+ota:
+  - platform: esphome
+    password: !secret mi_heater_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s

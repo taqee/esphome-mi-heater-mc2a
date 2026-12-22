@@ -1,0 +1,17 @@
+# Compiles the component from this checkout
+esphome:
+  name: mi-heater-test
+external_components:
+  - source: {type: local, path: ../components}
+packages:
+  hardware: !include ../packages/hardware.yaml
+logger:
+api:
+  encryption:
+    key: "bWktaGVhdGVyLWNpLWR1bW15LWtleS0wMTIzNDU2Nzg="
+ota:
+  - platform: esphome
+    password: ci-only
+wifi:
+  ssid: ci-only
+  password: ci-only-password

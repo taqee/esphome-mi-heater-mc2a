@@ -1,0 +1,86 @@
+# Everything on the heater's board. Loaded by mi-heater-mc2a.yaml.
+esp32:
+  board: esp32dev
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+climate:
+  - platform: mi_heater_mc2a
+    id: mi_heater
+    name: Heater
+    temperature_sensor: room_temperature
+    feedback_sensor: power_board_feedback
+    buzzer: buzzer_output
+
+sensor:
+  - platform: mi_heater_mc2a
+    name: Heating power
+
+  # NTC on GPIO36 with a 5.1 kOhm resistor (R19) to 3.3 V
+  - platform: adc
+    id: ntc_voltage
+    pin: GPIO36
+    attenuation: 12db
+    samples: 16
+    update_interval: 2s
+    internal: true
+  - platform: resistance
+    id: ntc_resistance
+    sensor: ntc_voltage
+    configuration: DOWNSTREAM
+    resistor: 5.1kOhm
+    reference_voltage: 3.3V
+    internal: true
+  - platform: ntc
+    id: room_temperature
+    sensor: ntc_resistance
+    name: Temperature
+    accuracy_decimals: 1
+    calibration: # three points of the stock firmware's table
+      - 9.149kOhm -> 10°C
+      - 5.002kOhm -> 25°C
+      - 2.867kOhm -> 40°C
+    filters:
+      # An open or shorted sensor reads far outside this range
+      - lambda: "return x < -20.0f || x > 60.0f ? NAN : x;"
+
+  - platform: pulse_counter
+    id: power_board_feedback
+    name: Power board feedback
+    pin:
+      number: GPIO15
+      mode: {input: true, pullup: true}
+      ignore_strapping_warning: true
+    count_mode: {rising_edge: INCREMENT, falling_edge: INCREMENT}
+    update_interval: 2s
+    entity_category: diagnostic
+
+output:
+  - platform: ledc
+    id: buzzer_output
+    pin:
+      number: GPIO5
+      ignore_strapping_warning: true
+    frequency: 3100Hz
+
+switch:
+  - platform: mi_heater_mc2a
+    child_lock:
+      name: Child lock
+    panel_leds:
+      name: Panel lights
+    buzzer:
+      name: Buzzer
+
+number:
+  - platform: mi_heater_mc2a
+    name: Off timer
+
+binary_sensor:
+  - platform: mi_heater_mc2a
+    name: Heater fault
+
+button:
+  - platform: mi_heater_mc2a
+    name: Reset fault
