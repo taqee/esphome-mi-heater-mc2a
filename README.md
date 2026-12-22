@@ -4,8 +4,24 @@ Replaces the stock firmware on the heater's own ESP32-WROOM-32U. Touch keys, pan
 buzzer, room thermostat, off timer, child lock and heating protection live in a component,
 so your YAML stays short: see [example.yaml](example.yaml).
 
-> **Status: first bench tests.** The code compiles and its heating logic is tested on a
-> PC, but no pin below has been proven with this firmware yet. This device switches 2200 W of mains power.
+> **Status: works on one heater, testing not finished.** Only a short 1300 W run has been done on
+> mains. Do not leave it heating unattended. This device switches 2200 W of mains power.
+
+## What has been tested
+
+On one heater, 22 December 2026:
+
+| Test | Result |
+|---|---|
+| Boot, Wi-Fi, updates over Wi-Fi, Home Assistant | Works |
+| Touch keys, panel lights, buzzer, temperature sensor | Work |
+| Both relay outputs on a 12 V bench supply | 3.3 V at the 2200 W setting, 0 V after a fault |
+| Fault when the feedback signal is missing (12 V) | Heating locked out after about 31 s |
+| 220 V, heating off | Steady feedback signal, no heating |
+| 220 V, about 2 minutes at up to 1300 W | Relay switched on and off, heater got hot, no fault |
+| 220 V at 900 W and at 2200 W | **Not tested** |
+| 220 V, long run, and stopping at the target temperature | **Not tested** |
+| Losing the feedback signal while heating on 220 V | **Not tested** |
 
 ## Before flashing
 
@@ -27,7 +43,8 @@ it the heater restarts in a loop as soon as Wi-Fi starts.
 ## Pins
 
 Read from the stock firmware built in May 2022. The December 2026 build uses the same pins, except
-that it no longer reads GPIO15:
+that it no longer reads GPIO15. All the pins in use have since worked on the heater, but which of the two
+relay pins carries 900 W and which 1300 W has not been measured:
 
 | GPIO | Function |
 |---|---|
@@ -41,7 +58,7 @@ that it no longer reads GPIO15:
 | 27 / 13 | CSK05T reset / interrupt (interrupt unused here) |
 | 22 / 23 | EEPROM SDA / SCL (unused here) |
 
-The connector's `T` wire drives GPIO15 through an inverting stage (checked on the bench). The
+The power board connector is marked `1`, `2`, `T`, `GND`, `12V`. `1` and `2` are the relay outputs. The `T` wire drives GPIO15 through an inverting stage (checked on the bench). The
 signal stayed at about 5950 edges a minute during a short 1300 W run on 50 Hz mains.
 
 ## Protection
@@ -70,4 +87,13 @@ The rules are in [heater_logic.h](components/mi_heater_mc2a/heater_logic.h), wit
 climate:
   - id: !extend mi_heater
     feedback_timeout: 60s
+```
+
+If the room temperature reads wrong next to a thermometer you trust, correct it:
+
+```yaml
+sensor:
+  - id: !extend room_temperature
+    filters:
+      - offset: 1.0
 ```
