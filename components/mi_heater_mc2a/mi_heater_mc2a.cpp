@@ -298,15 +298,18 @@ void MiHeater::handle_key_(uint8_t key) {
 void MiHeater::update_leds_() {
   this->blink_ = !this->blink_;
   uint8_t led[4] = {0, 0, 0, 0};
+  const bool lights = this->panel_leds_ == nullptr || this->panel_leds_->state;
+#ifdef USE_WIFI
+  // Steady when connected, blinking when not, also while the heater is off or in fault
+  if (lights && wifi::global_wifi_component != nullptr &&
+      (wifi::global_wifi_component->is_connected() || this->blink_))
+    led[3] |= 0x02;
+#endif
   if (this->logic_.fault()) {
     if (this->blink_)
       led[1] = 0x01;
-  } else if (this->is_on_() && (this->panel_leds_ == nullptr || this->panel_leds_->state)) {
+  } else if (this->is_on_() && lights) {
     led[1] |= 0x01;  // power
-#ifdef USE_WIFI
-    if (wifi::global_wifi_component != nullptr && wifi::global_wifi_component->is_connected())
-      led[3] |= 0x02;
-#endif
     const int target = static_cast<int>(this->target_temperature);
     if (target <= 18) {
       led[1] |= 0x08;
