@@ -7,6 +7,11 @@ esp32:
     sdkconfig_options:
       # This module's ESP32 has one core; the default dual-core build does not boot on it
       CONFIG_FREERTOS_UNICORE: "y"
+    advanced:
+      # The factory MAC in this module's eFuse fails its CRC check, which otherwise aborts at Wi-Fi start.
+      # The custom MAC field holds something else (version 65), so it is not read
+      ignore_efuse_mac_crc: true
+      ignore_efuse_custom_mac: true
 
 climate:
   - platform: mi_heater_mc2a

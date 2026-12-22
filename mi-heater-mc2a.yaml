@@ -2,6 +2,7 @@
 external_components:
   - source: github://taqee/esphome-mi-heater-mc2a@main
     components: [mi_heater_mc2a]
+    refresh: 0s
 
 packages:
   hardware: !include packages/hardware.yaml

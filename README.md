@@ -4,8 +4,8 @@ Replaces the stock firmware on the heater's own ESP32-WROOM-32U. Touch keys, pan
 buzzer, room thermostat, off timer, child lock and heating protection live in a component,
 so your YAML stays short: see [example.yaml](example.yaml).
 
-> **Status: not yet run on a heater.** The code compiles and its heating logic is tested on a
-> PC, but no pin below has been exercised by this firmware. This device switches 2200 W of mains power.
+> **Status: first bench tests.** The code compiles and its heating logic is tested on a
+> PC, but no pin below has been proven with this firmware yet. This device switches 2200 W of mains power.
 
 ## Before flashing
 
@@ -20,6 +20,9 @@ so your YAML stays short: see [example.yaml](example.yaml).
 
 The module carries a **single-core** ESP32 (revision 1.0), so the build sets `CONFIG_FREERTOS_UNICORE`.
 A default dual-core build does not boot on it.
+
+The factory MAC in its eFuse fails the CRC check, so the build also sets `ignore_efuse_mac_crc`. Without
+it the heater restarts in a loop as soon as Wi-Fi starts.
 
 ## Pins
 

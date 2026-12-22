@@ -21,3 +21,5 @@ jobs:
       - run: esphome compile tests/build.yaml
       - name: Check the build is single-core
         run: grep -q "^CONFIG_FREERTOS_UNICORE=y" tests/.esphome/build/mi-heater-test/sdkconfig.mi-heater-test
+      - name: Check a bad eFuse MAC CRC is ignored
+        run: grep -q "^CONFIG_ESP_MAC_IGNORE_MAC_CRC_ERROR=y" tests/.esphome/build/mi-heater-test/sdkconfig.mi-heater-test
