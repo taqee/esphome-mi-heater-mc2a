@@ -4,8 +4,8 @@ Replaces the stock firmware on the heater's own ESP32-WROOM-32U. Touch keys, pan
 buzzer, room thermostat, off timer, child lock and heating protection live in a component,
 so your YAML stays short: see [example.yaml](example.yaml).
 
-> **Status: works on one heater, testing not finished.** Only a short 1300 W run has been done on
-> mains. Do not leave it heating unattended. This device switches 2200 W of mains power.
+> **Status: works on one heater, testing not finished.** Only one two-minute run at 900 W and
+> 1300 W has been done on mains. Do not leave it heating unattended. This device switches 2200 W of mains power.
 
 ## What has been tested
 
@@ -18,8 +18,8 @@ On one heater, 22 December 2026:
 | Both relay outputs on a 12 V bench supply | 3.3 V at the 2200 W setting, 0 V after a fault |
 | Fault when the feedback signal is missing (12 V) | Heating locked out after about 31 s |
 | 220 V, heating off | Steady feedback signal, no heating |
-| 220 V, about 2 minutes at up to 1300 W | Relay switched on and off, heater got hot, no fault |
-| 220 V at 900 W and at 2200 W | **Not tested** |
+| 220 V, about 30 s at 900 W, then 85 s at 1300 W | Relay switched on and off, heater got hot, no fault |
+| 220 V at 2200 W | **Not tested** |
 | 220 V, long run, and stopping at the target temperature | **Not tested** |
 | Losing the feedback signal while heating on 220 V | **Not tested** |
 
@@ -58,8 +58,8 @@ relay pins carries 900 W and which 1300 W has not been measured:
 | 27 / 13 | CSK05T reset / interrupt (interrupt unused here) |
 | 22 / 23 | EEPROM SDA / SCL (unused here) |
 
-The power board connector is marked `1`, `2`, `T`, `GND`, `12V`. `1` and `2` are the relay outputs. The `T` wire drives GPIO15 through an inverting stage (checked on the bench). The
-signal stayed at about 5950 edges a minute during a short 1300 W run on 50 Hz mains.
+The power board connector is marked `1`, `2`, `T`, `GND`, `12V`. `1` and `2` are the relay outputs. The `T`
+wire drives GPIO15 through an inverting stage (checked on the bench). The signal stayed at about 5950 edges a minute during a short 1300 W run on 50 Hz mains.
 
 ## Protection
 
