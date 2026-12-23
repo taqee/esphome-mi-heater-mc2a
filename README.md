@@ -20,7 +20,7 @@ On one heater, 22 and 23 December 2026:
 | 220 V, heating off | Steady feedback signal, no heating |
 | 220 V at 2200 W for 4 minutes, then 1300 W and 900 W | House load rose by about 2150 W, plug and cable stayed cool, no fault |
 | 220 V, thermostat | Stopped by itself above 24.5 °C at a 24 °C target, restarted below 23.5 °C |
-| 220 V, long run | **In progress** |
+| 220 V, one hour at a 24 °C target | Stopped and restarted by itself, no fault |
 | Losing the feedback signal while heating on 220 V | **Not tested** |
 
 ## Before flashing
