@@ -89,8 +89,8 @@ climate:
     feedback_timeout: 60s
 ```
 
-While heating, the heater warms its own sensor: it read the same as a separate room sensor when cold, and 2 to
-3 °C too high while heating. This is not corrected yet.
+While heating, the heater warms its own sensor. With a 1 °C offset it matched a separate room sensor when cold, and
+read about 1 to 3 °C too high while heating. This is not corrected.
 
 If the temperature reads wrong next to a thermometer you trust while the heater is cold, correct it:
 
