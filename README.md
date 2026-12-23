@@ -100,3 +100,7 @@ sensor:
     filters:
       - offset: 1.0
 ```
+
+## License
+
+[MIT](LICENSE)
