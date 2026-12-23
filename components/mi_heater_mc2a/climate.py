@@ -13,6 +13,7 @@ CONF_LED_CLOCK_PIN = "led_clock_pin"
 CONF_LED_DATA_PIN = "led_data_pin"
 CONF_RELAY_900_PIN = "relay_900_pin"
 CONF_RELAY_1300_PIN = "relay_1300_pin"
+CONF_ROOM_SENSOR = "room_sensor"
 CONF_TEMPERATURE_SENSOR = "temperature_sensor"
 CONF_TOUCH_CLOCK_PIN = "touch_clock_pin"
 CONF_TOUCH_CLOCK_PIN_2 = "touch_clock_pin_2"
@@ -33,6 +34,7 @@ CONFIG_SCHEMA = (
         {
             cv.Required(CONF_TEMPERATURE_SENSOR): cv.use_id(sensor.Sensor),
             cv.Required(CONF_FEEDBACK_SENSOR): cv.use_id(sensor.Sensor),
+            cv.Optional(CONF_ROOM_SENSOR): cv.use_id(sensor.Sensor),
             cv.Optional(CONF_BUZZER): cv.use_id(output.FloatOutput),
             # The stock firmware waits 180 s, so longer than that is not accepted
             cv.Optional(CONF_FEEDBACK_TIMEOUT, default="30s"): cv.All(
@@ -78,6 +80,8 @@ async def to_code(config):
     )
     cg.add(var.set_feedback_sensor(await cg.get_variable(config[CONF_FEEDBACK_SENSOR])))
     cg.add(var.set_feedback_timeout(config[CONF_FEEDBACK_TIMEOUT]))
+    if CONF_ROOM_SENSOR in config:
+        cg.add(var.set_room_sensor(await cg.get_variable(config[CONF_ROOM_SENSOR])))
     if CONF_BUZZER in config:
         cg.add(var.set_buzzer(await cg.get_variable(config[CONF_BUZZER])))
 

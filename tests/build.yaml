@@ -16,3 +16,10 @@ ota:
 wifi:
   ssid: ci-only
   password: ci-only-password
+sensor:
+  - platform: homeassistant
+    id: room_sensor
+    entity_id: sensor.room
+climate:
+  - id: !extend mi_heater
+    room_sensor: room_sensor

@@ -4,12 +4,12 @@ Replaces the stock firmware on the heater's own ESP32-WROOM-32U. Touch keys, pan
 buzzer, room thermostat, off timer, child lock and heating protection live in a component,
 so your YAML stays short: see [example.yaml](example.yaml).
 
-> **Status: works on one heater, testing not finished.** Only one two-minute run at 900 W and
-> 1300 W has been done on mains. Do not leave it heating unattended. This device switches 2200 W of mains power.
+> **Status: works on one heater, testing not finished.** Do not leave it heating unattended. This device
+> switches 2200 W of mains power.
 
 ## What has been tested
 
-On one heater, 22 December 2026:
+On one heater, 22 and 23 December 2026:
 
 | Test | Result |
 |---|---|
@@ -18,9 +18,10 @@ On one heater, 22 December 2026:
 | Both relay outputs on a 12 V bench supply | 3.3 V at the 2200 W setting, 0 V after a fault |
 | Fault when the feedback signal is missing (12 V) | Heating locked out after about 31 s |
 | 220 V, heating off | Steady feedback signal, no heating |
-| 220 V, about 30 s at 900 W, then 85 s at 1300 W | Relay switched on and off, heater got hot, no fault |
-| 220 V at 2200 W | **Not tested** |
-| 220 V, long run, and stopping at the target temperature | **Not tested** |
+| 220 V at 2200 W for 4 minutes, then 1300 W and 900 W | House load rose by about 2150 W, plug and cable stayed cool, no fault |
+| 220 V, thermostat | Stopped by itself above 24.5 °C at a 24 °C target, restarted below 23.5 °C |
+| 220 V, long run | **In progress** |
+| Regulating on a room sensor (`room_sensor`, below) | **Not tested on the heater** |
 | Losing the feedback signal while heating on 220 V | **Not tested** |
 
 ## Before flashing
@@ -89,7 +90,29 @@ climate:
     feedback_timeout: 60s
 ```
 
-If the room temperature reads wrong next to a thermometer you trust, correct it:
+### Regulate on a sensor elsewhere in the room
+
+The heater warms its own sensor: next to a separate room sensor it read the same when cold, and 2 to 3 °C
+too high while heating. To use a sensor from Home Assistant instead:
+
+```yaml
+sensor:
+  - platform: homeassistant
+    id: room_sensor
+    entity_id: sensor.your_room_temperature
+
+climate:
+  - id: !extend mi_heater
+    room_sensor: room_sensor
+```
+
+The heater goes back to its own sensor when the room sensor is unavailable, or when Home Assistant has been
+gone for 5 minutes. Its own sensor must still work and still enforces the 40 °C limit. A room sensor that reads more
+than 5 °C below the heater's own is treated as 5 °C below, in case it is stuck at an old value.
+
+### Correct the heater's own sensor
+
+If the temperature reads wrong next to a thermometer you trust while the heater is cold, correct it:
 
 ```yaml
 sensor:
