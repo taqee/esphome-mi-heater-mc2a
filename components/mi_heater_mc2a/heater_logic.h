@@ -10,8 +10,7 @@ struct LogicInput {
   uint32_t now;            // ms
   bool on;                 // user wants the heater on
   float target;            // C
-  float temperature;       // C, heater's own sensor, NAN when open, shorted or out of range
-  float room;              // C, sensor elsewhere in the room, NAN when there is none or it is lost
+  float temperature;       // C, NAN when the sensor is open, shorted or out of range
   uint32_t temperature_ms; // time of the last sensor update
   uint32_t feedback_ms;    // time of the last valid power board feedback, 0 = none yet
 };
@@ -20,14 +19,6 @@ struct LogicInput {
 // Noise on a loose wire was measured at over 100000, so only this range counts.
 inline bool feedback_valid(float edges_per_minute) {
   return edges_per_minute >= 5000.0f && edges_per_minute <= 8200.0f;
-}
-
-// The heater warms its own sensor, so a sensor elsewhere in the room is better to regulate on. It may
-// read at most this much below the heater's own, which limits the harm if it freezes at an old value.
-static constexpr float MAX_ROOM_BELOW = 5.0f;
-
-inline float control_temperature(float own, float room) {
-  return std::isnan(own) || std::isnan(room) ? own : std::fmax(room, own - MAX_ROOM_BELOW);
 }
 
 class HeaterLogic {
@@ -62,7 +53,7 @@ class HeaterLogic {
       return this->apply_(0, in.now);
     }
 
-    const float error = in.target - control_temperature(in.temperature, in.room);
+    const float error = in.target - in.temperature;
     if (error <= -HYSTERESIS) {
       this->demand_ = false;
     } else if (error >= HYSTERESIS || (turned_on && error > 0.0f)) {

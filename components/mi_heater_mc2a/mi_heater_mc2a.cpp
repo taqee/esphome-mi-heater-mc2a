@@ -1,9 +1,6 @@
 #include "mi_heater_mc2a.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
-#ifdef USE_API
-#include "esphome/components/api/api_server.h"
-#endif
 #ifdef USE_WIFI
 #include "esphome/components/wifi/wifi_component.h"
 #endif
@@ -16,7 +13,6 @@ static constexpr float MIN_TARGET = 18.0f;
 static constexpr float MAX_TARGET = 28.0f;
 static constexpr float DEFAULT_TARGET = 22.0f;
 static constexpr uint32_t HOUR_MS = 3600000;
-static constexpr uint32_t ROOM_SENSOR_GRACE_MS = 300000;  // e.g. while Home Assistant restarts
 
 // CSK05T touch controller
 static constexpr uint8_t TOUCH_ADDRESS = 0x15;
@@ -44,11 +40,9 @@ void MiHeater::setup() {
 
   this->temperature_->add_on_state_callback([this](float state) {
     this->temperature_ms_ = millis();
-    this->own_temperature_ = state;
+    this->current_temperature = state;
     this->publish_climate_();
   });
-  if (this->room_ != nullptr)
-    this->room_->add_on_state_callback([this](float state) { this->publish_climate_(); });
   this->feedback_->add_on_state_callback([this](float state) {
     if (feedback_valid(state))
       this->feedback_ms_ = millis();
@@ -152,8 +146,7 @@ void MiHeater::update_heating_() {
       .now = now,
       .on = this->is_on_() && !this->ota_running_,
       .target = this->target_temperature,
-      .temperature = this->own_temperature_,
-      .room = this->room_temperature_(),
+      .temperature = this->current_temperature,
       .temperature_ms = this->temperature_ms_,
       .feedback_ms = this->feedback_ms_,
   });
@@ -163,7 +156,7 @@ void MiHeater::update_heating_() {
   if (this->logic_.fault() && !had_fault)
     ESP_LOGE(TAG, "No feedback from the power board: heating locked out until the fault is reset");
   if (this->fault_sensor_ != nullptr)
-    this->fault_sensor_->publish_state(this->logic_.fault() || std::isnan(this->own_temperature_));
+    this->fault_sensor_->publish_state(this->logic_.fault() || std::isnan(this->current_temperature));
   if (watts != old_watts) {
     ESP_LOGD(TAG, "Heating power %d W", watts);
     if (this->power_sensor_ != nullptr)
@@ -182,21 +175,7 @@ void MiHeater::write_relays_(int watts) {
   this->relay_1300_->digital_write(watts == 1300 || watts == 2200);
 }
 
-float MiHeater::room_temperature_() {
-  if (this->room_ == nullptr || !this->room_->has_state())
-    return NAN;
-#ifdef USE_API
-  // A sensor imported from Home Assistant keeps its last value when the connection is lost
-  if (api::global_api_server != nullptr && api::global_api_server->is_connected_with_state_subscription())
-    this->connected_ms_ = millis();
-  if (millis() - this->connected_ms_ > ROOM_SENSOR_GRACE_MS)
-    return NAN;
-#endif
-  return this->room_->state;
-}
-
 void MiHeater::publish_climate_() {
-  this->current_temperature = control_temperature(this->own_temperature_, this->room_temperature_());
   this->action = !this->is_on_()               ? climate::CLIMATE_ACTION_OFF
                  : this->logic_.watts() > 0    ? climate::CLIMATE_ACTION_HEATING
                                                : climate::CLIMATE_ACTION_IDLE;

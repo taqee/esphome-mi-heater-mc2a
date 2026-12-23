@@ -21,7 +21,6 @@ On one heater, 22 and 23 December 2026:
 | 220 V at 2200 W for 4 minutes, then 1300 W and 900 W | House load rose by about 2150 W, plug and cable stayed cool, no fault |
 | 220 V, thermostat | Stopped by itself above 24.5 °C at a 24 °C target, restarted below 23.5 °C |
 | 220 V, long run | **In progress** |
-| Regulating on a room sensor (`room_sensor`, below) | **Not tested on the heater** |
 | Losing the feedback signal while heating on 220 V | **Not tested** |
 
 ## Before flashing
@@ -90,27 +89,8 @@ climate:
     feedback_timeout: 60s
 ```
 
-### Regulate on a sensor elsewhere in the room
-
-The heater warms its own sensor: next to a separate room sensor it read the same when cold, and 2 to 3 °C
-too high while heating. To use a sensor from Home Assistant instead:
-
-```yaml
-sensor:
-  - platform: homeassistant
-    id: room_sensor
-    entity_id: sensor.your_room_temperature
-
-climate:
-  - id: !extend mi_heater
-    room_sensor: room_sensor
-```
-
-The heater goes back to its own sensor when the room sensor is unavailable, or when Home Assistant has been
-gone for 5 minutes. Its own sensor must still work and still enforces the 40 °C limit. A room sensor that reads more
-than 5 °C below the heater's own is treated as 5 °C below, in case it is stuck at an old value.
-
-### Correct the heater's own sensor
+While heating, the heater warms its own sensor: it read the same as a separate room sensor when cold, and 2 to
+3 °C too high while heating. This is not corrected yet.
 
 If the temperature reads wrong next to a thermometer you trust while the heater is cold, correct it:
 

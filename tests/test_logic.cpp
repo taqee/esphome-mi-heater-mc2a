@@ -9,7 +9,7 @@ struct Sim {
   HeaterLogic logic;
   uint32_t now;
   bool on{true}, sensor{true}, feedback{true};
-  float temp, target, room{NAN};
+  float temp, target;
   uint32_t temp_ms, fb_ms;
   explicit Sim(float t, float tg = 22, uint32_t start = 100000)
       : now(start), temp(t), target(tg), temp_ms(start), fb_ms(start) {}
@@ -19,7 +19,7 @@ struct Sim {
       now += 1000;
       if (sensor) temp_ms = now;
       if (feedback) fb_ms = now;
-      w = logic.update({now, on, target, temp, room, temp_ms, fb_ms});
+      w = logic.update({now, on, target, temp, temp_ms, fb_ms});
       CHECK(w == 0 || w == 900 || w == 1300 || w == 2200);
     }
     return w;
@@ -39,11 +39,6 @@ int main() {
   { Sim s(15); s.step(); s.sensor = false; CHECK(s.step(30) == 2200); CHECK(s.step(2) == 0); }  // stuck sensor
   { Sim s(15); s.step(); s.target = NAN; CHECK(s.step() == 0); }
   { Sim s(41, 60); CHECK(s.step(5) == 0); }                                          // room limit beats target
-  { Sim s(24.5f, 24); s.room = 21.75f; CHECK(s.step() == 2200); s.room = 24.5f; CHECK(s.step() == 0); }  // room sensor wins
-  { Sim s(24.5f, 24); s.room = 21.75f; s.step(); s.room = NAN; CHECK(s.step() == 0); }                   // lost: own sensor
-  { Sim s(24, 24); s.room = 10; CHECK(s.step() == 2200); s.temp = 29.5f; CHECK(s.step() == 0); }         // frozen room sensor
-  { Sim s(15); s.room = 15; s.step(); s.temp = NAN; CHECK(s.step() == 0); }                              // own sensor still required
-  { Sim s(41, 60); s.room = 15; CHECK(s.step(5) == 0); }                                                 // and still limits
   {                                                                                  // no heating without feedback
     Sim s(15); s.feedback = false; s.fb_ms = 0;
     CHECK(s.step(30) == 0); CHECK(!s.logic.fault());

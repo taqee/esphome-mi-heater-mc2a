@@ -38,7 +38,6 @@ class MiHeater final : public climate::Climate,
   SoftBus &get_touch_bus() { return this->touch_bus_; }
   SoftBus &get_led_bus() { return this->led_bus_; }
   void set_temperature_sensor(sensor::Sensor *s) { this->temperature_ = s; }
-  void set_room_sensor(sensor::Sensor *s) { this->room_ = s; }
   void set_feedback_sensor(sensor::Sensor *s) { this->feedback_ = s; }
   void set_buzzer(output::FloatOutput *out) { this->buzzer_ = out; }
   void set_feedback_timeout(uint32_t ms) { this->logic_.set_feedback_timeout(ms); }
@@ -63,7 +62,6 @@ class MiHeater final : public climate::Climate,
   void update_heating_();
   void write_relays_(int watts);
   void publish_climate_();
-  float room_temperature_();
   uint8_t timer_hours_left_() const;
 
   void init_touch_();
@@ -79,7 +77,6 @@ class MiHeater final : public climate::Climate,
   GPIOPin *relay_1300_{nullptr};
   GPIOPin *touch_reset_{nullptr};
   sensor::Sensor *temperature_{nullptr};
-  sensor::Sensor *room_{nullptr};
   sensor::Sensor *feedback_{nullptr};
   output::FloatOutput *buzzer_{nullptr};
   sensor::Sensor *power_sensor_{nullptr};
@@ -89,9 +86,7 @@ class MiHeater final : public climate::Climate,
   switch_::Switch *buzzer_switch_{nullptr};
   number::Number *off_timer_{nullptr};
 
-  float own_temperature_{NAN};
   uint32_t temperature_ms_{0};
-  uint32_t connected_ms_{0};
   uint32_t feedback_ms_{0};
   uint32_t timer_start_{0};
   uint32_t timer_length_{0};  // 0 = no timer
