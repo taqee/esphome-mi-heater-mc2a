@@ -1,8 +1,8 @@
 # Pulled in by your own YAML, see example.yaml
 external_components:
-  - source: github://taqee/esphome-mi-heater-mc2a@main
+  # Pinned to the revision tested on a real heater. Change it only after testing newer component code.
+  - source: github://taqee/esphome-mi-heater-mc2a@312514fd6927c48f8f6b2a2fd395f00b002fadd1
     components: [mi_heater_mc2a]
-    refresh: 0s
 
 packages:
   hardware: !include packages/hardware.yaml
